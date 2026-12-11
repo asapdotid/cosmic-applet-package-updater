@@ -14,18 +14,18 @@ Supports multiple Linux distributions including Arch Linux, Debian/Ubuntu, Fedor
 - **Fedora/RHEL**: DNF
 - **openSUSE/SUSE**: Zypper
 - **Alpine Linux**: APK
-- **Universal**: Flatpak
+- **Universal**: Flatpak (checked alongside your system package manager, with its own "Flatpak" group in the list)
 - **Auto-detection**: Automatically discovers available package managers on first launch
 
 ### 🔄 **Update Management**
 - **Visual Indicators**: Panel icon changes based on update status
   - ✅ Package icon: System up to date
-  - 🎁 Update icon with count: Updates available
+  - 🟡 Yellow package icon with count: Updates available
   - ⏳ Refresh spinner: Checking for updates
   - ❌ Error icon: Error occurred
 - **Automatic Checking**: Configurable interval-based update checking (default: 60 minutes)
 - **One-Click Updates**: Launch system updates directly from the applet in your preferred terminal
-- **Detailed Package List**: View all available updates with version information (AUR packages shown separately on Arch-based systems)
+- **Detailed Package List**: View all available updates with version information (AUR and Flatpak packages shown in separate groups)
 - **Instance Synchronization**: Multiple applet instances stay in sync automatically
 
 ### 🎨 **User Interface**
@@ -37,10 +37,11 @@ Supports multiple Linux distributions including Arch Linux, Debian/Ubuntu, Fedor
 - **Scrollable Package List**: View all updates in an organized, easy-to-read format
 
 ### ⚙️ **Configuration Options**
-- **Package Manager Selection**: Choose from detected package managers
+- **Package Manager Info**: Read-only list of detected package managers, the one in use, and its update command
 - **Check Interval**: Set how often to check for updates (1-1440 minutes)
 - **Auto-check on Startup**: Automatically check for updates when applet starts
 - **Include AUR Updates**: Toggle AUR package update detection (Arch Linux only)
+- **Include Flatpak Updates**: Toggle Flatpak app update detection (shown when Flatpak is installed)
 - **Show Notifications**: Enable/disable update notifications (feature ready)
 - **Show Update Count**: Display the number of updates in the panel icon
 - **Preferred Terminal**: Set your preferred terminal emulator (default: cosmic-term)
@@ -99,7 +100,6 @@ yay -S cosmic-applet-package-updater-git
 
    Or manually with cargo:
    ```bash
-   cd package-updater
    cargo build --release
    sudo install -Dm755 target/release/cosmic-ext-applet-package-updater /usr/bin/cosmic-ext-applet-package-updater
    ```
@@ -108,7 +108,7 @@ yay -S cosmic-applet-package-updater-git
 
 #### All Distributions
 - **Desktop Environment**: COSMIC™ desktop
-- **Rust**: 1.80 or newer (for building from source)
+- **Rust**: 1.85 or newer (edition 2024) (for building from source)
 - **Terminal Emulator**: cosmic-term (recommended) or any terminal supporting `-e` flag
 
 #### Build Dependencies
@@ -154,6 +154,15 @@ sudo zypper install cargo libxkbcommon-devel pkg-config
 **Universal (any distribution):**
 - `flatpak` (optional)
 
+## Flatpak Packaging
+
+The applet can run inside a Flatpak sandbox. It detects `FLATPAK_ID` and runs package managers and the terminal on the host with `flatpak-spawn --host` (needs `--talk-name=org.freedesktop.Flatpak`).
+
+```bash
+# Generate cargo-sources.json from Cargo.lock with flatpak-cargo-generator.py, then:
+flatpak-builder --user --install --force-clean build res/com.github.cosmic_ext.PackageUpdater.yml
+```
+
 ## Usage
 
 ### Adding the Applet to COSMIC Panel
@@ -172,16 +181,17 @@ The applet will appear as an icon in your COSMIC panel.
 **Updates Tab**:
 - View current update status with visual indicators
 - See detailed package list with version information
-- Packages are organized into Official and AUR categories
+- Packages are organized into Official, AUR and Flatpak groups
 - Click "Check for Updates" to manually refresh
 - Click "Update System" to launch updates in terminal (appears only when updates available)
 - Tip displayed: "Middle-click on the Panel icon" for quick updates
 
 **Settings Tab**:
-- **Package Manager**: Select from detected package managers
+- **Package Manager**: View detected package managers and the one in use (read-only)
 - **Check Interval**: Set minutes between automatic checks (1-1440)
 - **Auto-check on startup**: Toggle automatic checking when applet starts
 - **Include AUR updates**: Enable/disable AUR package detection (only shown on Arch Linux with Paru/Yay)
+- **Include Flatpak updates**: Enable/disable Flatpak app detection (hidden if Flatpak is missing or is the main manager)
 - **Show notifications**: Enable/disable update notifications
 - **Show update count**: Toggle update count badge on panel icon
 - **Preferred Terminal**: Set terminal command (default: cosmic-term)
@@ -217,7 +227,7 @@ Settings are stored in:
 ~/.config/cosmic/com.github.cosmic_ext.PackageUpdater/
 ```
 
-Lock and sync files (automatically managed):
+Lock and sync files (automatically managed, under `$XDG_RUNTIME_DIR/app/$FLATPAK_ID/` inside Flatpak):
 ```
 $XDG_RUNTIME_DIR/cosmic-package-updater.lock
 $XDG_RUNTIME_DIR/cosmic-package-updater.sync
@@ -238,7 +248,7 @@ The applet uses distribution-specific commands to detect updates:
 - `apt list --upgradable`
 
 **Fedora/RHEL:**
-- `dnf check-update -q`
+- `dnf check-update --refresh -q` (refreshes metadata, like `dnf upgrade --refresh`)
 
 **openSUSE/SUSE:**
 - `zypper list-updates`
@@ -247,7 +257,7 @@ The applet uses distribution-specific commands to detect updates:
 - `apk -u list`
 
 **Flatpak:**
-- `flatpak remote-ls --updates`
+- `flatpak remote-ls --updates --columns=name,version,branch` (apps and runtimes; current version is not reported)
 
 ### Smart Features
 
@@ -283,7 +293,7 @@ The applet uses distribution-specific commands to detect updates:
 - **Arch Linux**: Verify `checkupdates` works from command line: `checkupdates`
 - **Debian/Ubuntu**: Try `apt list --upgradable` from command line
 - **Fedora**: Try `dnf check-update` from command line
-- Check that the correct package manager is selected in Settings
+- Check the Package Manager list in Settings to see which manager is in use
 - Try clicking "Check for Updates" manually
 - Check system logs for error messages
 
