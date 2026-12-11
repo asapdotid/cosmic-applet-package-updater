@@ -1,10 +1,34 @@
-[workspace]
-members = [ "package-updater" ]
-resolver = "2"
+[package]
+name = "cosmic-ext-applet-package-updater"
+version = "1.1.1"
+edition = "2024"
+license = "GPL-3.0"
+rust-version = "1.85"
+description = "COSMIC Package Updater Applet for Arch Linux"
+authors = ["COSMIC Community"]
+
+[dependencies]
+tokio = { version = "1.45.1", features = ["full"] }
+serde = { version = "1.0.219", features = ["derive"] }
+anyhow = "1.0.98"
+futures = "0.3.31"
+chrono = "0.4.41"
+async-stream = "0.3"
+notify = "8.0.0"
+cosmic-config = { git = "https://github.com/pop-os/libcosmic.git", rev = "52b802a" }
+
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic.git"
+rev = "52b802a"
+default-features = false
+features = ["applet", "tokio", "wayland", "autosize"]
 
 [profile.release]
 lto = "fat"
 
-[workspace.lints.clippy]
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
 todo = "warn"
 unwrap_used = "warn"
+too_many_lines = "allow"
+struct_excessive_bools = "allow"

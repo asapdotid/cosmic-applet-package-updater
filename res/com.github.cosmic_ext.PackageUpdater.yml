@@ -1,0 +1,31 @@
+# Build: flatpak-builder --user --install --force-clean build res/com.github.cosmic_ext.PackageUpdater.yml
+# Needs cargo-sources.json from flatpak-cargo-generator.py (Cargo.lock) for offline builds.
+app-id: com.github.cosmic_ext.PackageUpdater
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: cosmic-ext-applet-package-updater
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --device=dri
+  # Run package managers and the terminal on the host.
+  - --talk-name=org.freedesktop.Flatpak
+  - --filesystem=xdg-config/cosmic:rw
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/package-updater/cargo
+modules:
+  - name: package-updater
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo --offline build --release --verbose
+      - just flatpak
+    sources:
+      - type: dir
+        path: ..
+      - cargo-sources.json

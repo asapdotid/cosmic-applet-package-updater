@@ -30,12 +30,12 @@ default: build-release
 
 # Runs `cargo clean`
 clean:
-    cd package-updater && cargo clean
+    cargo clean
 
 
 # Compiles with debug profile
 build-debug *args:
-    cd package-updater && cargo build {{args}}
+    cargo build {{args}}
 
 # Compiles with release profile
 build-release *args: (build-debug '--release' args)
@@ -43,18 +43,18 @@ build-release *args: (build-debug '--release' args)
 
 # Runs a clippy check
 check *args:
-    cd package-updater && cargo clippy --all-features {{args}} -- -W clippy::pedantic
+    cargo clippy --all-features {{args}}
 
 # Runs a clippy check with JSON message format
 check-json: (check '--message-format=json')
 
 dev *args:
-    cd package-updater && cargo fmt
+    cargo fmt
     just run {{args}}
 
 # Run with debug logs
 run *args:
-    cd package-updater && env RUST_LOG=cosmic_tasks=info RUST_BACKTRACE=full cargo run --release {{args}}
+    env RUST_LOG=cosmic_tasks=info RUST_BACKTRACE=full cargo run --release {{args}}
 
 # Installs files
 install:
@@ -65,13 +65,13 @@ install:
         install -Dm0644 "{{icons-src}}/$size/apps/{{APPID}}.svg" "{{icons-dst}}/$size/apps/{{APPID}}.svg"; \
     done
 
-# Installs files
+# Installs files into the Flatpak prefix
 flatpak:
     install -Dm0755 {{bin-src}} {{flatpak-bin-dst}}
-    install -Dm0644 {{desktop-src}} {{desktop-dst}}
-    install -Dm0644 {{metainfo-src}} {{metainfo-dst}}
+    install -Dm0644 {{desktop-src}} {{flatpak-base-dir}}/share/applications/{{desktop}}
+    install -Dm0644 {{metainfo-src}} {{flatpak-base-dir}}/share/metainfo/{{metainfo}}
     for size in `ls {{icons-src}}`; do \
-        install -Dm0644 "{{icons-src}}/$size/apps/{{APPID}}.svg" "{{icons-dst}}/$size/apps/{{APPID}}.svg"; \
+        install -Dm0644 "{{icons-src}}/$size/apps/{{APPID}}.svg" "{{flatpak-base-dir}}/share/icons/hicolor/$size/apps/{{APPID}}.svg"; \
     done
 
 # Uninstalls installed files
