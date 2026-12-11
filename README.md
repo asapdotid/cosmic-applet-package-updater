@@ -1,8 +1,8 @@
 # Package Updater Applet for COSMIC™
 
-A lightweight and efficient package update notifier applet for the COSMIC™ desktop. Stay informed about system updates with real-time notifications and seamless integration into your COSMIC panel.
+A COSMIC™ panel applet that checks for package updates, shows update status and package details, and launches updates in your preferred terminal.
 
-Supports multiple Linux distributions including Arch Linux, Debian/Ubuntu, Fedora, openSUSE, Alpine, and more!
+It supports Arch Linux, Debian/Ubuntu, Fedora, openSUSE, Alpine, and Flatpak.
 
 ![Main Interface](screenshots/Package-Updater-Main.png)
 
